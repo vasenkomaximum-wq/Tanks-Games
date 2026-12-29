@@ -1,0 +1,19 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p ~/.config/godot ~/.local/share/godot/export_templates
+          cp -r /root/.config/godot/. ~/.config/godot/
+          cp -r /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
+          godot --headless --import
+          godot --headless --export-debug Android tanks.apk
+          test -f tanks.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tanks-apk
+          path: tanks.apk
